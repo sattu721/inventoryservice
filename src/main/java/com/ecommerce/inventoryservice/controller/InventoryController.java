@@ -17,23 +17,20 @@ import lombok.RequiredArgsConstructor;
 @RequiredArgsConstructor
 public class InventoryController {
 
-    private final InventoryService service;
+	private final InventoryService service;
 
-    @GetMapping("/check/{productId}/{qty}")
-    public boolean checkStock(@PathVariable Long productId,
-                              @PathVariable int qty) {
-        return service.isInStock(productId, qty);
-    }
+	@GetMapping("/reserve/{productId}/{qty}")
+	public boolean reserveInventory(@PathVariable Long productId, @PathVariable int qty) {
+		return service.reserveStock(productId, qty);
+	}
 
-    @PostMapping("/reduce/{productId}/{qty}")
-    public void reduceStock(@PathVariable Long productId,
-                            @PathVariable int qty) {
-        service.reduceStock(productId, qty);
-    }
-    
-    @PostMapping
-    public Inventory addInventory(@RequestBody Inventory inventory) {
-        return service.addInventory(inventory);
-    }
+	@PostMapping
+	public Inventory addInventory(@RequestBody Inventory inventory) {
+		return service.addInventory(inventory);
+	}
+
+	@PostMapping("/restore/{productId}/{qty}")
+	public void restoreStock(@PathVariable Long productId, @PathVariable int qty) {
+		service.restoreStock(productId, qty);
+	}
 }
-

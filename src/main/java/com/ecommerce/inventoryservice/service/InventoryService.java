@@ -13,13 +13,6 @@ public class InventoryService {
 
     private final InventoryRepository repository;
 
-    public boolean isInStock(Long productId, int quantity) {
-        Inventory inventory = repository.findByProductId(productId)
-                .orElseThrow(() -> new RuntimeException("Inventory not found"));
-
-        return inventory.getQuantity() >= quantity;
-    }
-
     public void reduceStock(Long productId, int quantity) {
         Inventory inventory = repository.findByProductId(productId)
                 .orElseThrow(() -> new RuntimeException("Inventory not found"));
@@ -31,4 +24,24 @@ public class InventoryService {
     public Inventory addInventory(Inventory inventory) {
         return repository.save(inventory);
     }
+    
+    public boolean reserveStock(Long productId, int quantity) {
+		Inventory inventory = repository.findByProductId(productId)
+				.orElseThrow(() -> new RuntimeException("Inventory not found"));
+
+		if (inventory.getQuantity() >= quantity) {
+			inventory.setQuantity(inventory.getQuantity() - quantity);
+			repository.save(inventory);
+			return true;
+		}
+		return false;
+	}
+    
+    public void restoreStock(Long productId, int quantity) {
+        Inventory inventory = repository.findByProductId(productId)
+                .orElseThrow(() -> new RuntimeException("Inventory not found"));
+        inventory.setQuantity(inventory.getQuantity() + quantity);
+        repository.save(inventory);
+    }
+    
 }
